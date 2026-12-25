@@ -64,7 +64,7 @@ case "$CALLBACK_STAGE" in
 
         if [[ -f "$backup_path" ]]; then
             if grep -q 'FOX_UPX_INIT_EXCLUSION' "$upx_path" 2>/dev/null; then
-                printf '%s\\n' "$init_file" > "$target_path.tmp"
+                printf '%s\n' "$init_file" > "$target_path.tmp"
                 mv -f "$target_path.tmp" "$target_path"
                 echo "[FOX] Existing UPX wrapper updated for this recovery ramdisk."
                 exit 0
@@ -73,7 +73,7 @@ case "$CALLBACK_STAGE" in
             exit 1
         fi
 
-        printf '%s\\n' "$init_file" > "$target_path.tmp"
+        printf '%s\n' "$init_file" > "$target_path.tmp"
         mv -f "$target_path.tmp" "$target_path"
 
         mv "$upx_path" "$backup_path"
