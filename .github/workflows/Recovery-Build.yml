@@ -98,7 +98,7 @@ jobs:
         sudo apt -y upgrade
         sudo apt-get install -y ccache
         mkdir -p "$CCACHE_DIR"
-        ccache -M 20G
+        ccache -M 8G
         git clone https://gitlab.com/OrangeFox/misc/scripts
         cd scripts
         sudo bash setup/android_build_env.sh
@@ -135,7 +135,7 @@ jobs:
         export USE_CCACHE=1
         export CCACHE_DIR="${GITHUB_WORKSPACE}/.ccache"
         export CCACHE_EXEC="$(command -v ccache)"
-        ccache -M 20G
+        ccache -M 8G
         ccache -z
         set +e
         source build/envsetup.sh
