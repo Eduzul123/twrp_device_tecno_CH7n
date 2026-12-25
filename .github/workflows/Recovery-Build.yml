@@ -122,41 +122,6 @@ jobs:
         ccache -M 10G
         ccache -z
 
-        # Keep /init uncompressed while retaining UPX compression for other binaries.
-        cat > "${GITHUB_WORKSPACE}/fox-uncompress-init.sh" <<'FOX_CALLBACK'
-        #!/usr/bin/env bash
-        set -euo pipefail
-
-        RAMDISK_DIR="${1:-}"
-        CALLBACK_STAGE="${2:-}"
-
-        # OrangeFox calls this script again before creating the installer ZIP.
-        [[ "${CALLBACK_STAGE}" == "--first-call" ]] || exit 0
-        [[ -d "${RAMDISK_DIR}" ]] || exit 0
-
-        declare -A checked_paths=()
-        for candidate in "${RAMDISK_DIR}/init" "${RAMDISK_DIR}/sbin/init" "${RAMDISK_DIR}/system/bin/init"; do
-          [[ -f "${candidate}" ]] || continue
-          resolved="$(readlink -f "${candidate}")"
-          [[ -n "${resolved}" && -f "${resolved}" ]] || continue
-          [[ -z "${checked_paths[${resolved}]+x}" ]] || continue
-          checked_paths["${resolved}"]=1
-
-          if ! command -v upx >/dev/null 2>&1; then
-            echo "ERROR: UPX is unavailable; cannot verify whether init is compressed." >&2
-            exit 1
-          fi
-
-          if upx -t "${resolved}" >/dev/null 2>&1; then
-            echo "Uncompressing init only: ${resolved}"
-            upx -d "${resolved}"
-          else
-            echo "init is not UPX-compressed: ${resolved}"
-          fi
-        done
-        FOX_CALLBACK
-        chmod 0755 "${GITHUB_WORKSPACE}/fox-uncompress-init.sh"
-        export FOX_LOCAL_CALLBACK_SCRIPT="${GITHUB_WORKSPACE}/fox-uncompress-init.sh"
         set +e
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
