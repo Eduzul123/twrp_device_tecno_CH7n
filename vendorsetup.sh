@@ -44,6 +44,11 @@ if [ "$1" = "$FDEVICE" ] || [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_EXCLUDE_NANO_EDITOR=1
     export FOX_USE_XZ_UTILS=0
 
+    # Keep /init uncompressed while UPX compresses other executables.
+    FOX_DEVICE_TREE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    export FOX_LOCAL_CALLBACK_SCRIPT="${FOX_DEVICE_TREE_DIR}/fox-uncompress-init.sh"
+    chmod 0755 "${FOX_LOCAL_CALLBACK_SCRIPT}"
+
     # ─────────────────────────────
     # Security & encryption
     # ─────────────────────────────
