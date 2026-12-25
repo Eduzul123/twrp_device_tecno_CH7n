@@ -64,15 +64,18 @@ case "$CALLBACK_STAGE" in
 
         if [[ -f "$backup_path" ]]; then
             if grep -q 'FOX_UPX_INIT_EXCLUSION' "$upx_path" 2>/dev/null; then
-                echo "[FOX] UPX init-exclusion wrapper is already installed."
+                printf '%s\\n' "$init_file" > "$target_path.tmp"
+                mv -f "$target_path.tmp" "$target_path"
+                echo "[FOX] Existing UPX wrapper updated for this recovery ramdisk."
                 exit 0
             fi
             echo "[FOX] ERROR: A stale UPX backup exists; refusing to overwrite it." >&2
             exit 1
         fi
 
-        printf '%s\n' "$init_file" > "$target_path.tmp"
+        printf '%s\\n' "$init_file" > "$target_path.tmp"
         mv -f "$target_path.tmp" "$target_path"
+
         mv "$upx_path" "$backup_path"
 
         wrapper_tmp="${upx_path}.fox-wrapper"
