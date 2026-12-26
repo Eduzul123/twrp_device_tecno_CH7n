@@ -182,6 +182,67 @@ jobs:
         fi
       continue-on-error: true
 
+    - name: Repack OrangeFox ramdisk into original boot.img
+      if: env.CHECK_IMG_IS_OK == 'true' && github.event.inputs.BUILD_TARGET == 'boot'
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        ORIGINAL_BOOT="${GITHUB_WORKSPACE}/prebuilt/boot.img"
+        BUILT_BOOT="${FILE_PATH}/boot.img"
+
+        if [ ! -s "${ORIGINAL_BOOT}" ]; then
+          echo "Original boot image not found: ${ORIGINAL_BOOT}" >&2
+          exit 1
+        fi
+        if [ ! -s "${BUILT_BOOT}" ]; then
+          echo "OrangeFox boot image not found: ${BUILT_BOOT}" >&2
+          exit 1
+        fi
+
+        WORK_DIR="$(mktemp -d)"
+        trap 'rm -rf "${WORK_DIR}"' EXIT
+        mkdir -p "${WORK_DIR}/original" "${WORK_DIR}/orangefox"
+
+        curl --fail --location --silent --show-error \
+          "https://github.com/topjohnwu/Magisk/releases/latest/download/app-debug.apk" \
+          --output "${WORK_DIR}/magisk.apk"
+        unzip -p "${WORK_DIR}/magisk.apk" lib/x86_64/libmagiskboot.so > "${WORK_DIR}/magiskboot"
+        chmod 0755 "${WORK_DIR}/magiskboot"
+        test -s "${WORK_DIR}/magiskboot"
+
+        cp "${ORIGINAL_BOOT}" "${WORK_DIR}/original/boot.img"
+        cp "${BUILT_BOOT}" "${WORK_DIR}/orangefox/boot.img"
+
+        echo "Extracting the OrangeFox recovery ramdisk..."
+        (
+          cd "${WORK_DIR}/orangefox"
+          "${WORK_DIR}/magiskboot" unpack boot.img
+          test -s ramdisk.cpio
+          cp ramdisk.cpio "${WORK_DIR}/orangefox-ramdisk.cpio"
+        )
+
+        echo "Replacing the original boot ramdisk and repacking..."
+        (
+          cd "${WORK_DIR}/original"
+          "${WORK_DIR}/magiskboot" unpack boot.img
+          test -s ramdisk.cpio
+          cp "${WORK_DIR}/orangefox-ramdisk.cpio" ramdisk.cpio
+          "${WORK_DIR}/magiskboot" repack boot.img
+          test -s new-boot.img
+        )
+
+        REPACKED_SIZE="$(stat -c '%s' "${WORK_DIR}/original/new-boot.img")"
+        if [ "${REPACKED_SIZE}" -gt 33554432 ]; then
+          echo "Repacked boot image exceeds the 32 MiB boot partition: ${REPACKED_SIZE} bytes" >&2
+          exit 1
+        fi
+
+        cp "${WORK_DIR}/original/new-boot.img" "${BUILT_BOOT}"
+        echo "MD5_IMG=$(md5sum "${BUILT_BOOT}" | awk '{print $1}')" >> "${GITHUB_ENV}"
+        echo "Repacked boot.img successfully (${REPACKED_SIZE} bytes)."
+        sha256sum "${BUILT_BOOT}"
+
     - name: Upload to Release
       if: env.CHECK_IMG_IS_OK == 'true'
       uses: softprops/action-gh-release@v1
