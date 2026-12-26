@@ -257,9 +257,35 @@ jobs:
 
         RELEASE_NAME="Unofficial OrangeFox for ${{ github.event.inputs.DEVICE_NAME }} // ${BUILD_DATE}"
         RELEASE_BODY="$(cat <<'EOF'
-        Build: ${{ github.event.inputs.MANIFEST_BRANCH }}
-        Device: [Device Tree/Branch](${{ github.event.inputs.DEVICE_TREE }}/tree/${{ github.event.inputs.DEVICE_TREE_BRANCH }})
-        Commit: Most recent [commit](${{ github.event.inputs.DEVICE_TREE }}/commit/${COMMIT_ID}) during building.
+        🦊 OrangeFox Recovery for TECNO CH7n — v${{ github.event.inputs.MANIFEST_BRANCH }} (Stable)
+
+        📌 Device: TECNO CH7n (MT6781 / Android 12 / Virtual A/B)
+        📌 Type: Boot-based Recovery (system-as-root)
+
+        ✨ Changelog / Improvements
+        • Updated build to OrangeFox R11.3 standard
+        • FBE v2 decryption fully functional
+        • MTP, ADB and Fastboot support working
+        • Optimized ramdisk for 32MB boot partition
+        • Dynamic partitions & slotselect support
+
+        📂 Compatibility
+        • Android 12 / A12 builds
+        • Virtual A/B (no dedicated recovery partition)
+        • System-as-root devices
+
+        ⚠️ Notes
+        • Flash only via fastboot or installed recovery
+        • Avoid flashing vbmeta unless experienced
+        • Backup your data before use
+
+        🚀 Installation (Fastboot)
+
+        1. Reboot to bootloader
+        2. fastboot flash boot boot.img
+        3. fastboot reboot recovery
+
+        Enjoy your custom recovery!
         EOF
         )"
 
