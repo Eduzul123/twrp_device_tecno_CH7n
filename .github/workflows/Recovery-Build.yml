@@ -261,7 +261,7 @@ jobs:
         Device: [Device Tree/Branch](${{ github.event.inputs.DEVICE_TREE }}/tree/${{ github.event.inputs.DEVICE_TREE_BRANCH }})
         Commit: Most recent [commit](${{ github.event.inputs.DEVICE_TREE }}/commit/${COMMIT_ID}) during building.
         EOF
-        )""
+        )"
 
         gh release create "${GITHUB_RUN_ID}" "${RELEASE_FILE}" \
           --title "${RELEASE_NAME}" \
